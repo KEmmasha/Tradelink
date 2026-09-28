@@ -846,7 +846,7 @@
    SERVICE BUTTON STYLES
    ========================================================================== */
 
-/* Edit button — blue */
+/* Edit button ï¿½ blue */
 .dash-btn-edit {
   display: inline-flex;
   align-items: center;
@@ -865,7 +865,7 @@
   background: #DBEAFE;
 }
 
-/* Warning / Deactivate button — amber */
+/* Warning / Deactivate button ï¿½ amber */
 .dash-btn-warning {
   display: inline-flex;
   align-items: center;
@@ -884,7 +884,7 @@
   background: #FEF3C7;
 }
 
-/* Danger button — add icon gap */
+/* Danger button ï¿½ add icon gap */
 .dash-danger-btn {
   display: inline-flex;
   align-items: center;
@@ -892,7 +892,7 @@
 }
 
 /* ==========================================================================
-   PROFILE SECTION — Professional Layout
+   PROFILE SECTION ï¿½ Professional Layout
    ========================================================================== */
 
 /* Photo upload area */
@@ -1028,7 +1028,7 @@
 }
 
 /* ==========================================================================
-   OVERVIEW CARDS — Match Customer Dashboard
+   OVERVIEW CARDS ï¿½ Match Customer Dashboard
    ========================================================================== */
 
 .dash-stat-grid {
