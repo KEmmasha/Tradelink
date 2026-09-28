@@ -705,7 +705,7 @@
 }
 
 /* ==========================================================================
-   PRO DASHBOARD � Content Area Padding & Layout Fixes
+   PRO DASHBOARD  Content Area Padding & Layout Fixes
    ========================================================================== */
 
 .dash-pro-content {
@@ -743,7 +743,7 @@
   accent-color: #e0442f;
 }
 
-/* Save Availability button � should NOT stretch full width */
+/* Save Availability button  should NOT stretch full width */
 .dash-save-avail-btn {
   width: max-content;
   margin-top: 24px;
@@ -756,7 +756,7 @@
   padding-left: 0;
 }
 
-/* Overview Stats � space from topbar */
+/* Overview Stats  space from topbar */
 .dash-stat-grid {
   margin-top: 32px;
 }
@@ -780,7 +780,7 @@
   border-color: #FCD34D;
 }
 
-/* Pro Profile Panel � better spacing */
+/* Pro Profile Panel  better spacing */
 .dash-panel {
   padding: 32px;
   background: #FFFFFF;
@@ -795,7 +795,7 @@
   margin-bottom: 28px;
 }
 
-/* Overview page � stat cards styling */
+/* Overview page  stat cards styling */
 .dash-stat-card {
   background: #FFFFFF;
   border-radius: 16px;
@@ -828,7 +828,7 @@
   padding: 8px 16px;
 }
 
-/* Portfolio � cleaner grid */
+/* Portfolio  cleaner grid */
 .dash-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -836,7 +836,7 @@
   margin-top: 24px;
 }
 
-/* Add Service / Add Photo button � not full width */
+/* Add Service / Add Photo button  not full width */
 .dash-add-btn {
   width: max-content;
   margin-top: 24px;
@@ -846,7 +846,7 @@
    SERVICE BUTTON STYLES
    ========================================================================== */
 
-/* Edit button � blue */
+/* Edit button  blue */
 .dash-btn-edit {
   display: inline-flex;
   align-items: center;
@@ -865,7 +865,7 @@
   background: #DBEAFE;
 }
 
-/* Warning / Deactivate button � amber */
+/* Warning / Deactivate button  amber */
 .dash-btn-warning {
   display: inline-flex;
   align-items: center;
@@ -884,7 +884,7 @@
   background: #FEF3C7;
 }
 
-/* Danger button � add icon gap */
+/* Danger button  add icon gap */
 .dash-danger-btn {
   display: inline-flex;
   align-items: center;
@@ -892,7 +892,7 @@
 }
 
 /* ==========================================================================
-   PROFILE SECTION � Professional Layout
+   PROFILE SECTION  Professional Layout
    ========================================================================== */
 
 /* Photo upload area */
@@ -1028,7 +1028,7 @@
 }
 
 /* ==========================================================================
-   OVERVIEW CARDS � Match Customer Dashboard
+   OVERVIEW CARDS  Match Customer Dashboard
    ========================================================================== */
 
 .dash-stat-grid {
