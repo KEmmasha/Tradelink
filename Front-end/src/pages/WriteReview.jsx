@@ -3,7 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { FaStar } from "react-icons/fa";
 import { LuArrowLeft } from "react-icons/lu";
 
-const API_URL = "http://localhost:5000/api";
+const API_URL = `${import.meta.env.VITE_API_URL}/api`;
 
 const getHeaders = () => ({
   Authorization: `Bearer ${localStorage.getItem("accessToken")}`,

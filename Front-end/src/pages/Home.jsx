@@ -26,7 +26,7 @@ import Navbar from "../components/ui/nav";
 import Footer from "../components/ui/footer";
 import TradePerson from "./TradeProfile";
 
-const API_BASE = "http://localhost:5000";
+const API_BASE = import.meta.env.VITE_API_URL;
 
 
 const categoryIcons = {

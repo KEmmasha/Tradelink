@@ -4,7 +4,7 @@ import { FaMapMarkerAlt, FaStar, FaStarHalfAlt } from "react-icons/fa";
 import { LuBadgeCheck, LuShieldCheck, LuHeart } from "react-icons/lu";
 
 
-const API_BASE = "http://localhost:5000";
+const API_BASE = import.meta.env.VITE_API_URL;
 
 const initials = (name) => {
   if (!name) return "?";

@@ -6,7 +6,7 @@ import Navbar from "../components/ui/nav";
 import Footer from "../components/ui/footer";
 import "./Search.css";
 
-const API_URL = "http://localhost:5000/api";
+const API_URL = `${import.meta.env.VITE_API_URL}/api`;
 
 export function Search() {
   const [search, setSearch] = useState("");
