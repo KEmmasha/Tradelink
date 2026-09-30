@@ -28,6 +28,19 @@ import {
   LuCheck,
   LuUserCheck
 } from 'react-icons/lu';
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  PieChart,
+  Pie,
+  Cell,
+} from "recharts";
 
 const API_BASE = import.meta.env.VITE_API_URL;
 
@@ -221,6 +234,75 @@ function AdminDashboard() {
   const pendingToday = verificationQueue.filter(
     (v) => new Date(v.updatedAt).toDateString() === new Date().toDateString(),
   ).length;
+
+  const CHART_BRAND = "#e5762f";
+  const CHART_BRAND_LIGHT = "#f0a050";
+  const CHART_GRID = "#E2E8F0";
+  const CHART_AXIS = "#64748b";
+  const CHART_AXIS_LINE = "#CBD5E1";
+  const CHART_CUSTOMER = "#0D9488";
+  const CHART_ADMIN_DARK = "#0b0f17";
+
+  const chartContentStyle = {
+    background: "#FFFFFF",
+    border: `1px solid ${CHART_GRID}`,
+    borderRadius: 12,
+    boxShadow: "0 1px 2px rgba(0,0,0,0.04), 0 4px 8px rgba(0,0,0,0.04)",
+    padding: "10px 12px",
+    color: "#1e293b",
+    fontSize: 13,
+  };
+
+  const brandGradientDefs = (id) => (
+    <defs>
+      <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor={CHART_BRAND} />
+        <stop offset="100%" stopColor={CHART_BRAND_LIGHT} />
+      </linearGradient>
+    </defs>
+  );
+
+  const userRoleChartData = useMemo(() => {
+    if (usersLoading) return [];
+    const counts = { admin: 0, customer: 0, tradesperson: 0 };
+    for (const u of users) counts[u.role] = (counts[u.role] || 0) + 1;
+    return [
+      { name: "Tradespeople", value: counts.tradesperson, color: CHART_BRAND },
+      { name: "Customers", value: counts.customer, color: CHART_CUSTOMER },
+      { name: "Admins", value: counts.admin, color: CHART_ADMIN_DARK },
+    ].filter((d) => d.value > 0);
+  }, [users, usersLoading]);
+
+  const verificationChartData = useMemo(() => {
+    if (analyticsLoading || verificationsLoading) return [];
+    const data = [];
+    if (analytics && typeof analytics.verifiedTradespeople === "number") {
+      data.push({ name: "Verified", value: analytics.verifiedTradespeople });
+    }
+    if (Array.isArray(verificationQueue)) {
+      data.push({ name: "Pending", value: verificationQueue.length });
+    }
+    return data;
+  }, [analytics, analyticsLoading, verificationQueue, verificationsLoading]);
+
+  const enquiryChartData = useMemo(() => {
+    if (analyticsLoading || !analytics) return [];
+    const data = [];
+    if (typeof analytics.enquiriesThisMonth === "number") {
+      data.push({ name: "This Month", value: analytics.enquiriesThisMonth });
+    }
+    if (typeof analytics.totalEnquiries === "number") {
+      data.push({ name: "All Time", value: analytics.totalEnquiries });
+    }
+    return data;
+  }, [analytics, analyticsLoading]);
+
+  const topCategoryChartData = useMemo(() => {
+    if (analyticsLoading || !analytics?.topCategory) return [];
+    const { name, count } = analytics.topCategory;
+    if (!name || typeof count !== "number") return [];
+    return [{ name, value: count }];
+  }, [analytics, analyticsLoading]);
 
   // ---- verifications -----
   const approveVerification = async (id) => {
@@ -908,6 +990,223 @@ function AdminDashboard() {
                 </div>
               </div>
             )}
+
+            <div className="dash-overview-grid" style={{ marginTop: 24 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+                <div className="dash-panel">
+                  <div className="dash-panel-header">
+                    <div>
+                      <b>Verification Snapshot</b>
+                      <p className="dash-sub">
+                        Verified vs. currently pending. Unsubmitted and rejected statuses are
+                        not broken out by this endpoint.
+                      </p>
+                    </div>
+                  </div>
+                  <div style={{ width: "100%", height: 300, marginTop: 16 }}>
+                    {analyticsLoading || verificationsLoading ? (
+                      <p className="dash-sub" style={{ textAlign: "center", marginTop: 96 }}>
+                        Loading...
+                      </p>
+                    ) : verificationChartData.length === 0 ? (
+                      <p className="dash-sub" style={{ textAlign: "center", marginTop: 96 }}>
+                        No verification data yet.
+                      </p>
+                    ) : (
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart data={verificationChartData} margin={{ top: 10, right: 16, bottom: 10, left: 0 }}>
+                          {brandGradientDefs("verificationGradient")}
+                          <CartesianGrid strokeDasharray="3 3" stroke={CHART_GRID} vertical={false} />
+                          <XAxis
+                            dataKey="name"
+                            tick={{ fill: CHART_AXIS, fontSize: 12 }}
+                            axisLine={{ stroke: CHART_AXIS_LINE }}
+                            tickLine={false}
+                          />
+                          <YAxis
+                            tick={{ fill: CHART_AXIS, fontSize: 12 }}
+                            axisLine={{ stroke: CHART_AXIS_LINE }}
+                            tickLine={false}
+                            allowDecimals={false}
+                          />
+                          <Tooltip
+                            cursor={{ fill: "rgba(229,118,47,0.06)" }}
+                            contentStyle={chartContentStyle}
+                            formatter={(value) => [value, "Tradespeople"]}
+                          />
+                          <Bar
+                            dataKey="value"
+                            fill="url(#verificationGradient)"
+                            radius={[10, 10, 0, 0]}
+                            barSize={80}
+                          />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    )}
+                  </div>
+                </div>
+
+                <div className="dash-panel">
+                  <div className="dash-panel-header">
+                    <div>
+                      <b>Enquiry Volume</b>
+                      <p className="dash-sub">Current month compared to all time.</p>
+                    </div>
+                  </div>
+                  <div style={{ width: "100%", height: 280, marginTop: 16 }}>
+                    {analyticsLoading ? (
+                      <p className="dash-sub" style={{ textAlign: "center", marginTop: 88 }}>
+                        Loading...
+                      </p>
+                    ) : enquiryChartData.length === 0 ? (
+                      <p className="dash-sub" style={{ textAlign: "center", marginTop: 88 }}>
+                        No enquiry data yet.
+                      </p>
+                    ) : (
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart data={enquiryChartData} margin={{ top: 10, right: 16, bottom: 10, left: 0 }}>
+                          {brandGradientDefs("enquiryGradient")}
+                          <CartesianGrid strokeDasharray="3 3" stroke={CHART_GRID} vertical={false} />
+                          <XAxis
+                            dataKey="name"
+                            tick={{ fill: CHART_AXIS, fontSize: 12 }}
+                            axisLine={{ stroke: CHART_AXIS_LINE }}
+                            tickLine={false}
+                          />
+                          <YAxis
+                            tick={{ fill: CHART_AXIS, fontSize: 12 }}
+                            axisLine={{ stroke: CHART_AXIS_LINE }}
+                            tickLine={false}
+                            allowDecimals={false}
+                          />
+                          <Tooltip
+                            cursor={{ fill: "rgba(229,118,47,0.06)" }}
+                            contentStyle={chartContentStyle}
+                            formatter={(value) => [value, "Enquiries"]}
+                          />
+                          <Bar
+                            dataKey="value"
+                            fill="url(#enquiryGradient)"
+                            radius={[10, 10, 0, 0]}
+                            barSize={80}
+                          />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+                <div className="dash-panel">
+                  <div className="dash-panel-header">
+                    <div>
+                      <b>User Roles</b>
+                      <p className="dash-sub">All registered users by account type.</p>
+                    </div>
+                  </div>
+                  <div style={{ width: "100%", height: 280, marginTop: 8 }}>
+                    {usersLoading ? (
+                      <p className="dash-sub" style={{ textAlign: "center", marginTop: 88 }}>
+                        Loading...
+                      </p>
+                    ) : userRoleChartData.length === 0 ? (
+                      <p className="dash-sub" style={{ textAlign: "center", marginTop: 88 }}>
+                        No user data yet.
+                      </p>
+                    ) : (
+                      <ResponsiveContainer width="100%" height="100%">
+                        <PieChart>
+                          <Pie
+                            data={userRoleChartData}
+                            dataKey="value"
+                            nameKey="name"
+                            cx="50%"
+                            cy="48%"
+                            outerRadius={90}
+                            innerRadius={52}
+                            paddingAngle={2}
+                            stroke="#fff"
+                            strokeWidth={2}
+                          >
+                            {userRoleChartData.map((entry, idx) => (
+                              <Cell key={`cell-${idx}`} fill={entry.color} />
+                            ))}
+                          </Pie>
+                          <Tooltip
+                            contentStyle={chartContentStyle}
+                            formatter={(value) => [value, "Users"]}
+                          />
+                          <Legend
+                            verticalAlign="bottom"
+                            height={36}
+                            iconType="circle"
+                            wrapperStyle={{ fontSize: 12, color: CHART_AXIS }}
+                          />
+                        </PieChart>
+                      </ResponsiveContainer>
+                    )}
+                  </div>
+                </div>
+
+                <div className="dash-panel">
+                  <div className="dash-panel-header">
+                    <div>
+                      <b>Top Category</b>
+                      <p className="dash-sub">Verified professionals in your leading category.</p>
+                    </div>
+                  </div>
+                  <div style={{ width: "100%", height: 220, marginTop: 16 }}>
+                    {analyticsLoading ? (
+                      <p className="dash-sub" style={{ textAlign: "center", marginTop: 72 }}>
+                        Loading...
+                      </p>
+                    ) : topCategoryChartData.length === 0 ? (
+                      <p className="dash-sub" style={{ textAlign: "center", marginTop: 72 }}>
+                        No category data yet.
+                      </p>
+                    ) : (
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart
+                          data={topCategoryChartData}
+                          layout="vertical"
+                          margin={{ top: 20, right: 24, bottom: 20, left: 8 }}
+                        >
+                          {brandGradientDefs("topCategoryGradient")}
+                          <CartesianGrid strokeDasharray="3 3" stroke={CHART_GRID} horizontal={false} />
+                          <XAxis
+                            type="number"
+                            tick={{ fill: CHART_AXIS, fontSize: 12 }}
+                            axisLine={{ stroke: CHART_AXIS_LINE }}
+                            tickLine={false}
+                            allowDecimals={false}
+                          />
+                          <YAxis
+                            type="category"
+                            dataKey="name"
+                            tick={{ fill: "#1e293b", fontSize: 13, fontWeight: 600 }}
+                            axisLine={{ stroke: CHART_AXIS_LINE }}
+                            tickLine={false}
+                            width={110}
+                          />
+                          <Tooltip
+                            cursor={{ fill: "rgba(229,118,47,0.06)" }}
+                            contentStyle={chartContentStyle}
+                            formatter={(value) => [value, "Verified professionals"]}
+                          />
+                          <Bar
+                            dataKey="value"
+                            fill="url(#topCategoryGradient)"
+                            radius={[0, 10, 10, 0]}
+                            barSize={36}
+                          />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
           </>
         )}
 
