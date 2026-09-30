@@ -127,12 +127,16 @@ function ProDashboard() {
   const showError = (err) =>
     setErrorMessage(err?.message || "Something went wrong. Please try again.");
 
+  const PROFILE_NOT_FOUND_MSG = "Tradesperson profile not found";
 
   const [profile, setProfile] = useState(null);
   const [profileLoading, setProfileLoading] = useState(true);
+  const [profileMissing, setProfileMissing] = useState(false);
   const [editingProfile, setEditingProfile] = useState(false);
   const [profileDraft, setProfileDraft] = useState(null);
   const [savingProfile, setSavingProfile] = useState(false);
+  const [creatingProfile, setCreatingProfile] = useState(false);
+  const [createProfileSubmitting, setCreateProfileSubmitting] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   // ---- enquiries -----
   const [enquiries, setEnquiries] = useState([]);
@@ -197,13 +201,20 @@ const [editServiceSubmitting, setEditServiceSubmitting] = useState(false);
 
     const load = async () => {
       setProfileLoading(true);
+      setProfileMissing(false);
       try {
         const data = await apiRequest("/api/tradespeople/profile");
         if (cancelled) return;
         setProfile(data);
         setAvailability(normalizeAvailability(data?.availability));
       } catch (err) {
-        if (!cancelled) showError(err);
+        if (cancelled) return;
+        if (err?.message === PROFILE_NOT_FOUND_MSG) {
+          setProfileMissing(true);
+          setErrorMessage("");
+        } else {
+          showError(err);
+        }
       } finally {
         if (!cancelled) setProfileLoading(false);
       }
@@ -368,6 +379,63 @@ const [editServiceSubmitting, setEditServiceSubmitting] = useState(false);
       setSavingProfile(false);
     }
   };
+
+  const startCreatingProfile = () => {
+    setProfileDraft({
+      fullName: "",
+      businessName: "",
+      bio: "",
+      yearsExperience: "",
+      address: "",
+      serviceAreaRadiusKm: "",
+    });
+    setCreatingProfile(true);
+    setErrorMessage("");
+  };
+
+  const cancelCreatingProfile = () => {
+    if (createProfileSubmitting) return;
+    setCreatingProfile(false);
+    setProfileDraft(null);
+  };
+
+  const submitCreateProfile = async () => {
+    if (!profileDraft?.businessName?.trim()) return;
+
+    setCreateProfileSubmitting(true);
+    setErrorMessage("");
+
+    try {
+      const created = await apiRequest("/api/tradespeople/profile", {
+        method: "POST",
+        body: JSON.stringify({
+          fullName: profileDraft.fullName.trim() || undefined,
+          businessName: profileDraft.businessName.trim(),
+          bio: profileDraft.bio || undefined,
+          yearsExperience:
+            profileDraft.yearsExperience === ""
+              ? undefined
+              : Number(profileDraft.yearsExperience),
+          serviceAreaRadiusKm:
+            profileDraft.serviceAreaRadiusKm === ""
+              ? undefined
+              : Number(profileDraft.serviceAreaRadiusKm),
+          address: profileDraft.address || undefined,
+        }),
+      });
+
+      setProfile(created);
+      setAvailability(normalizeAvailability(created?.availability));
+      setProfileMissing(false);
+      setCreatingProfile(false);
+      setProfileDraft(null);
+    } catch (err) {
+      showError(err);
+    } finally {
+      setCreateProfileSubmitting(false);
+    }
+  };
+
   const uploadProfilePhoto = async (file) => {
     if (!file) return;
 
@@ -901,7 +969,74 @@ const deleteService = async (id) => {
           </div>
         )}
 
-        {tab === "overview" && (
+        {profileMissing && !profileLoading && !creatingProfile && (
+          <div className="dash-panel" style={{ maxWidth: 640, margin: '0 auto', textAlign: 'center' }}>
+            <div style={{ padding: '32px 24px' }}>
+              <div
+                style={{
+                  width: 72,
+                  height: 72,
+                  borderRadius: '50%',
+                  background: 'linear-gradient(135deg, #e5762f 0%, #f0a050 100%)',
+                  color: '#fff',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  margin: '0 auto 20px',
+                  fontSize: 32,
+                }}
+              >
+                <LuUser />
+              </div>
+              <h1 className="dash-title" style={{ marginTop: 0, marginBottom: 8 }}>
+                Complete Your Tradesperson Profile
+              </h1>
+              <p className="dash-sub" style={{ maxWidth: 480, margin: '0 auto 28px' }}>
+                Your profile hasn't been created yet. Set up your profile to start
+                receiving enquiries, listing your services, and using your tradesperson dashboard.
+              </p>
+              <button
+                className="dash-btn-dark"
+                style={{ fontSize: 15, padding: '12px 28px' }}
+                onClick={startCreatingProfile}
+              >
+                <LuPencil style={{ marginRight: 8 }} />
+                Create Profile
+              </button>
+              <div style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+                gap: 16,
+                marginTop: 36,
+                textAlign: 'left',
+              }}>
+                <div style={{ padding: 16, background: '#f8fafc', borderRadius: 10 }}>
+                  <div style={{ fontSize: 20, marginBottom: 6 }}><LuInbox /></div>
+                  <b style={{ fontSize: 14 }}>Receive Enquiries</b>
+                  <p className="dash-sub-tight" style={{ marginTop: 4, marginBottom: 0 }}>
+                    Customers can find you and send job requests
+                  </p>
+                </div>
+                <div style={{ padding: 16, background: '#f8fafc', borderRadius: 10 }}>
+                  <div style={{ fontSize: 20, marginBottom: 6 }}><LuFileText /></div>
+                  <b style={{ fontSize: 14 }}>List Services</b>
+                  <p className="dash-sub-tight" style={{ marginTop: 4, marginBottom: 0 }}>
+                    Add your services with pricing and descriptions
+                  </p>
+                </div>
+                <div style={{ padding: 16, background: '#f8fafc', borderRadius: 10 }}>
+                  <div style={{ fontSize: 20, marginBottom: 6 }}><LuBriefcase /></div>
+                  <b style={{ fontSize: 14 }}>Showcase Work</b>
+                  <p className="dash-sub-tight" style={{ marginTop: 4, marginBottom: 0 }}>
+                    Build a portfolio of your past projects
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {(!profileMissing || creatingProfile) && tab === "overview" && (
           <>
             <h1 className="dash-title">Pro Dashboard</h1>
             {profileLoading ? (
@@ -953,7 +1088,7 @@ const deleteService = async (id) => {
           </>
         )}
 
-        {tab === "profile" && (
+        {(!profileMissing || creatingProfile) && tab === "profile" && (
           <div className="dash-panel">
             <div className="dash-panel-header">
               <div>
@@ -1126,7 +1261,7 @@ const deleteService = async (id) => {
           </div>
         )}
 
-        {tab === "enquiries" && (
+        {(!profileMissing || creatingProfile) && tab === "enquiries" && (
           <>
             <h1 className="dash-title">Enquiries</h1>
             <p className="dash-sub">Respond to customers with a quote</p>
@@ -1330,7 +1465,7 @@ const deleteService = async (id) => {
           </div>
         )}
 
-        {tab === "services" && (
+        {(!profileMissing || creatingProfile) && tab === "services" && (
   <>
     <h1 className="dash-title">Services</h1>
 
@@ -1510,7 +1645,7 @@ const deleteService = async (id) => {
   </div>
 )}
 
-        {tab === "portfolio" && (
+        {(!profileMissing || creatingProfile) && tab === "portfolio" && (
           <>
             <h1 className="dash-title">Portfolio</h1>
             {profileLoading ? (
@@ -1572,7 +1707,7 @@ const deleteService = async (id) => {
           </>
         )}
 
-        {tab === "availability" && (
+        {(!profileMissing || creatingProfile) && tab === "availability" && (
           <>
             <h1 className="dash-title">Availability</h1>
             {profileLoading ? (
@@ -1626,7 +1761,7 @@ const deleteService = async (id) => {
           </>
         )}
 
-        {tab === "reviews" && (
+        {(!profileMissing || creatingProfile) && tab === "reviews" && (
           <>
             <h1 className="dash-title">Reviews</h1>
             <p className="dash-sub">What your customers are saying</p>
@@ -1690,6 +1825,109 @@ const deleteService = async (id) => {
               </div>
             )}
           </>
+        )}
+
+        {creatingProfile && (
+          <div className="dash-modal-overlay">
+            <div className="dash-modal">
+              <div className="dash-modal-header">
+                <div>
+                  <h2 className="dash-modal-title">Create Your Profile</h2>
+                  <p className="dash-sub">
+                    Set up your tradesperson profile to get started. You can edit any of these details later.
+                  </p>
+                </div>
+                <button
+                  className="dash-modal-close"
+                  onClick={cancelCreatingProfile}
+                  disabled={createProfileSubmitting}
+                >
+                  ×
+                </button>
+              </div>
+
+              <div className="dash-modal-body">
+                <div className="dash-profile-fields">
+                  <label>
+                    Full Name <span className="dash-sub-tight">(optional)</span>
+                    <input
+                      value={profileDraft?.fullName ?? ""}
+                      onChange={(e) => updateDraft("fullName", e.target.value)}
+                      placeholder="Your full name"
+                      disabled={createProfileSubmitting}
+                    />
+                  </label>
+                  <label>
+                    Business Name <span style={{ color: "#b91c1c" }}>*</span>
+                    <input
+                      value={profileDraft?.businessName ?? ""}
+                      onChange={(e) => updateDraft("businessName", e.target.value)}
+                      placeholder="e.g. Smith Plumbing Services"
+                      disabled={createProfileSubmitting}
+                    />
+                  </label>
+                  <label>
+                    Years of Experience <span className="dash-sub-tight">(optional)</span>
+                    <input
+                      type="number"
+                      min="0"
+                      value={profileDraft?.yearsExperience ?? ""}
+                      onChange={(e) => updateDraft("yearsExperience", e.target.value)}
+                      placeholder="0"
+                      disabled={createProfileSubmitting}
+                    />
+                  </label>
+                  <label>
+                    Service Area Radius (km) <span className="dash-sub-tight">(optional)</span>
+                    <input
+                      type="number"
+                      min="0"
+                      value={profileDraft?.serviceAreaRadiusKm ?? ""}
+                      onChange={(e) => updateDraft("serviceAreaRadiusKm", e.target.value)}
+                      placeholder="e.g. 25"
+                      disabled={createProfileSubmitting}
+                    />
+                  </label>
+                  <label className="dash-full-field">
+                    Address / Location <span className="dash-sub-tight">(optional)</span>
+                    <input
+                      value={profileDraft?.address ?? ""}
+                      onChange={(e) => updateDraft("address", e.target.value)}
+                      placeholder="Town or area you work in"
+                      disabled={createProfileSubmitting}
+                    />
+                  </label>
+                  <label className="dash-full-field">
+                    Bio / About You <span className="dash-sub-tight">(optional)</span>
+                    <textarea
+                      value={profileDraft?.bio ?? ""}
+                      onChange={(e) => updateDraft("bio", e.target.value)}
+                      placeholder="Tell customers a bit about you and your business..."
+                      rows="4"
+                      disabled={createProfileSubmitting}
+                    />
+                  </label>
+                </div>
+              </div>
+
+              <div className="dash-modal-actions">
+                <button
+                  className="dash-btn-outline"
+                  onClick={cancelCreatingProfile}
+                  disabled={createProfileSubmitting}
+                >
+                  Cancel
+                </button>
+                <button
+                  className="dash-btn-dark"
+                  onClick={submitCreateProfile}
+                  disabled={createProfileSubmitting || !profileDraft?.businessName?.trim()}
+                >
+                  {createProfileSubmitting ? "Creating..." : "Create Profile"}
+                </button>
+              </div>
+            </div>
+          </div>
         )}
 
         {confirmAction && (
