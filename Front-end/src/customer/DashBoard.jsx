@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import "../pages/Dashboard.css";
+import "../styles/Dashboard.css";
 import { useNavigate } from "react-router-dom";
 import { FaStar, FaTrashAlt } from "react-icons/fa";
 import {

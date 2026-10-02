@@ -22,8 +22,8 @@ import { LuShieldCheck } from "react-icons/lu";
 
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import Navbar from "../components/ui/nav";
-import Footer from "../components/ui/footer";
+import Navbar from "../components/ui/Nav";
+import Footer from "../components/ui/Footer";
 import TradePerson from "./TradeProfile";
 
 const API_BASE = import.meta.env.VITE_API_URL;

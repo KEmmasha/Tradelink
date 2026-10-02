@@ -2,9 +2,9 @@ import { FaSearch } from "react-icons/fa";
 import { useState, useEffect } from "react";
 
 import TradePerson from "./TradeProfile";
-import Navbar from "../components/ui/nav";
-import Footer from "../components/ui/footer";
-import "./Search.css";
+import Navbar from "../components/ui/Nav";
+import Footer from "../components/ui/Footer";
+import "../styles/Search.css";
 
 const API_URL = `${import.meta.env.VITE_API_URL}/api`;
 

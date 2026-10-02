@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
-import "../pages/Dashboard.css";
+import "../styles/Dashboard.css";
 import { useNavigate } from "react-router-dom";
 import {
   LuLayoutGrid,

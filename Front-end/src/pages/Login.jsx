@@ -2,11 +2,11 @@ import { FcGoogle } from "react-icons/fc";
 import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { loginSchema } from "../validation/Validation.js";
+import { loginSchema } from "../utils/validation.js";
 import { useState } from "react";
-import Navbar from "../components/ui/nav.jsx";
+import Navbar from "../components/ui/Nav.jsx";
 import { LuEye, LuEyeOff } from "react-icons/lu";
-import "./Auth.css";
+import "../styles/Auth.css";
 
 function Login() {
   const navigate = useNavigate();

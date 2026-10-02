@@ -8,8 +8,8 @@ import { FaBars, FaTimes } from "react-icons/fa";
 import AppModal from "../components/ui/AppModal"
 import { LuEye, LuEyeOff } from "react-icons/lu";
 
-import Navbar from "../components/ui/nav.jsx";
-import "./Auth.css";
+import Navbar from "../components/ui/Nav.jsx";
+import "../styles/Auth.css";
 
 const API_URL = `${import.meta.env.VITE_API_URL}/api`;
 const registerSchema = z
